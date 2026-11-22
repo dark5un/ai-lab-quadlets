@@ -5,6 +5,9 @@
 # at 256K / 524K / 1M, one at a time, can run beside a 5090 variant) as user
 # quadlets.
 #
+# Image source pin: strata v0.2.19 (engine 0.1.65), commit c6f6427d9de9016fd92d13e29740f65625261df7
+# (upstream Niko1221/Strata). Keep STRATA_REPO checked out on that tag.
+#
 #   ./scripts/install-strata.sh            build the image if missing, render units
 #   ./scripts/install-strata.sh --rebuild  rebuild localhost/strata:multi first
 #
@@ -37,44 +40,28 @@ done
 
 # --- Image ---------------------------------------------------------------------
 if [[ "$REBUILD" == 1 ]] || ! podman image exists "$IMAGE"; then
-    [[ -f "$STRATA_REPO/Dockerfile" && -f "$STRATA_REPO/docker/entrypoint.sh" ]] || {
-        printf 'Strata checkout not found at %s (set STRATA_REPO).\n' "$STRATA_REPO" >&2
+    # 0.2.16+ layout: the source Dockerfile moved from the repo root to
+    # tools/docker/Dockerfile.src and carries its own ignore list
+    # (tools/docker/Dockerfile.src.dockerignore). There is no root Dockerfile or
+    # .containerignore any more, and the 0.2.1 "no git in the terminal stage"
+    # workaround is obsolete: Dockerfile.src installs git itself and takes
+    # STRATA_COMMIT explicitly. Both paths are absolute, so the build does not
+    # depend on the caller's cwd (verified against podman 6.1.4).
+    [[ -f "$STRATA_REPO/tools/docker/Dockerfile.src" && -f "$STRATA_REPO/tools/docker/entrypoint.sh" ]] || {
+        printf 'Strata checkout not found at %s (set STRATA_REPO); expected tools/docker/Dockerfile.src.\n' "$STRATA_REPO" >&2
         exit 1
     }
     printf 'Building %s from %s (CUDA %s)...\n' "$IMAGE" "$STRATA_REPO" "$CUDA_ARCHS"
-    # 0.2.0 Dockerfile: the base images are build ARGs (CUDA_IMAGE, RUNTIME_BASE);
-    # podman has no short-name alias for nvidia/cuda, so qualify both via
-    # --build-arg.
-    # 0.2.1 WORKAROUND (upstream bug on the source-Dockerfile path):
-    # packaging/package_terminal.py calls `git rev-parse HEAD` unconditionally,
-    # but the terminal stage installs no git and .containerignore drops .git,
-    # so the build dies with FileNotFoundError: 'git'. Patch a temp copy of the
-    # Dockerfile (add git to the terminal-stage apt line) and a temp ignorefile
-    # that keeps .git in the context. If the pattern no longer matches, say so
-    # LOUDLY instead of silently skipping (upstream may have fixed or moved it).
-    DOCKERFILE="$STRATA_REPO/Dockerfile"
-    BUILD_ARGS=()
-    if grep -q 'no-install-recommends python3 ca-certificates && rm' "$DOCKERFILE"; then
-        TMPD="$(mktemp -d "${TMPDIR:-/tmp}/strata-build.XXXX")"
-        sed 's/no-install-recommends python3 ca-certificates \&\& rm/no-install-recommends git python3 ca-certificates \&\& rm/' \
-            "$DOCKERFILE" > "$TMPD/Dockerfile"
-        if [[ -f "$STRATA_REPO/.containerignore" ]]; then
-            grep -v '^\.git$' "$STRATA_REPO/.containerignore" > "$TMPD/containerignore"
-        else
-            : > "$TMPD/containerignore"
-        fi
-        DOCKERFILE="$TMPD/Dockerfile"
-        BUILD_ARGS=(--ignorefile "$TMPD/containerignore")
-    else
-        printf 'WARNING: Dockerfile terminal-stage apt line does not match the 0.2.1 git-bug workaround pattern; building as-is. CHECK upstream.\n' >&2
-    fi
-    podman build --build-arg "CUDA_ARCHITECTURES=${CUDA_ARCHS}" \
+    # The base images are build ARGs (CUDA_IMAGE, RUNTIME_BASE); podman has no
+    # short-name alias for nvidia/cuda, so qualify both via --build-arg.
+    podman build \
+        -f "$STRATA_REPO/tools/docker/Dockerfile.src" \
+        --ignorefile "$STRATA_REPO/tools/docker/Dockerfile.src.dockerignore" \
+        --build-arg "CUDA_ARCHITECTURES=${CUDA_ARCHS}" \
         --build-arg "CUDA_IMAGE=docker.io/nvidia/cuda:13.0.0-devel-ubuntu24.04" \
         --build-arg "RUNTIME_BASE=docker.io/library/ubuntu:24.04" \
-    --build-arg "STRATA_COMMIT=$(git -C "$STRATA_REPO" rev-parse HEAD)" \
-        "${BUILD_ARGS[@]}" \
-        -t "$IMAGE" -f "$DOCKERFILE" "$STRATA_REPO"
-    if [[ -n "${TMPD:-}" ]]; then rm -rf "$TMPD"; fi
+        --build-arg "STRATA_COMMIT=$(git -C "$STRATA_REPO" rev-parse HEAD)" \
+        -t "$IMAGE" "$STRATA_REPO"
 else
     printf 'Image %s exists (use --rebuild to rebuild).\n' "$IMAGE"
 fi
