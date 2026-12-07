@@ -5,8 +5,11 @@
 # at 256K / 524K / 1M, one at a time, can run beside a 5090 variant) as user
 # quadlets.
 #
-# Image source pin: strata v0.2.19 (engine 0.1.65), commit c6f6427d9de9016fd92d13e29740f65625261df7
-# (upstream Niko1221/Strata). Keep STRATA_REPO checked out on that tag.
+# Image source pin: strata v0.2.28 (Control 0.1.75.2; engines 0.1.73 + q4-lite 0.1.75.x)
+# plus fork fixes on top: c6f6427d9 (sm_60 dp4a) and 4001c3dba (Dockerfile.src
+# CMAKE_INSTALL_RPATH=$ORIGIN — package_engine refuses CUDA-13 source builds without it;
+# upstream never tags a docker source build). Keep STRATA_REPO on the fork main.
+# Previous pin: v0.2.19 / c6f6427d9 (rollback tag localhost/strata-harness:0.2.19).
 #
 #   ./scripts/install-strata.sh            build the image if missing, render units
 #   ./scripts/install-strata.sh --rebuild  rebuild localhost/strata:multi first
