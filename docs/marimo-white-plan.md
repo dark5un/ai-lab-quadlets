@@ -10,6 +10,23 @@ Prior art check (inventory rule): the stack registry already has `notebook`
 ai-box only; white's live quadlet dir has no notebook unit. No conflict; this
 plan is a native marimo server, white-only.
 
+## 0. Home-tidiness contract (owner directive 2026-12-11)
+
+Nothing in this install may create new stray paths in /home/px on white:
+- state: podman named volumes only (`marimo-home`, `marimo-venv`) — land in
+  `~/.local/share/containers/storage`, which is podman-owned tooling state;
+- config + token: `~/.config/containers/config/marimo/` (stack convention);
+- notebooks: `~/workspace/notebooks` (own git repo, mirrors the registry note);
+- unit file: `~/.config/containers/systemd/marimo-white.container`.
+No new top-level ~ dirs, no model weights in home beyond what already exists.
+
+Existing clutter observed 2026-12-11 (NOT touched by this plan, owner decision
+needed to move any of it — several paths are baked into unit files/switch scripts):
+top-level `models/` (39G), `backups/`, `bin/`, `logs/`, `project-maya/` (130M),
+`snap/`, and 621G of strata state under `~/.local/share/strata` (bind-mounted by
+strata-white.container; a volume migration would touch the unit + strata-switch.sh
++ hawk templates).
+
 ## 1. The image (all resolved live 2026-12-11, same-session pins)
 
 - Project: github.com/marimo-team/marimo (Apache-2.0). Latest release 0.26.1,
