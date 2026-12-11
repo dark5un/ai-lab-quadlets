@@ -19,13 +19,8 @@ Nothing in this install may create new stray paths in /home/px on white:
 - notebooks: `~/workspace/notebooks` (own git repo, mirrors the registry note);
 - unit file: `~/.config/containers/systemd/marimo-white.container`.
 No new top-level ~ dirs, no model weights in home beyond what already exists.
-
-Existing clutter observed 2026-12-11 (NOT touched by this plan, owner decision
-needed to move any of it — several paths are baked into unit files/switch scripts):
-top-level `models/` (39G), `backups/`, `bin/`, `logs/`, `project-maya/` (130M),
-`snap/`, and 621G of strata state under `~/.local/share/strata` (bind-mounted by
-strata-white.container; a volume migration would touch the unit + strata-switch.sh
-+ hawk templates).
+Scope note: tidiness governs ONLY the paths this work creates — pre-existing
+content of white's home is out of scope and is not moved or cleaned by this plan.
 
 ## 1. The image (all resolved live 2026-12-11, same-session pins)
 
