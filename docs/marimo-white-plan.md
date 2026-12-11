@@ -1,5 +1,11 @@
 # marimo as a quadlet on white, wired to the local Strata model (plan v1, 2026-12-11)
 
+STATUS: INSTALLED 2026-12-11 and verified (checks 1-5 + 7 of §5 pass; §4 door
+pending owner sudo — `tailscale serve` denied to px on white). openai pkg was
+already in the image (3.63.0). Boot-armed via inline [Install]; volumes
+marimo-home + marimo-venv live; login discrimination verified (303 /auth/login
+vs 303 /).
+
 Goal: run a marimo notebook server (`marimo edit`) as a rootless Podman quadlet on
 white.local, with its AI features (chat panel, cell edit, optional completion) and
 notebook code pointed at the Strata model served on the same box
