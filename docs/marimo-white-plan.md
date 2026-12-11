@@ -1,7 +1,8 @@
 # marimo as a quadlet on white, wired to the local Strata model (plan v1, 2026-12-11)
 
-STATUS: INSTALLED 2026-12-11 and verified (checks 1-5 + 7 of §5 pass; §4 door
-pending owner sudo — `tailscale serve` denied to px on white). openai pkg was
+STATUS: INSTALLED + DOOR LIVE 2026-12-11 — all §5 checks pass, incl. the
+:8459 tailnet door (opened after owner set operator=px; health 200 with TLS
+verified, noauth 303 to door-origin login). openai pkg was
 already in the image (3.63.0). Boot-armed via inline [Install]; volumes
 marimo-home + marimo-venv live; login discrimination verified (303 /auth/login
 vs 303 /).
