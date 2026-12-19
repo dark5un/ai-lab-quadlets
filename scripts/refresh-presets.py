@@ -115,6 +115,13 @@ class ModelInfo:
                            for n, s in zip(hc, pat)]
             self.n_head_kv = max(int(x) for x in hc) or 0
             self.hd_k = k_full
+        elif isinstance(hc, list):
+            # per-layer KV heads without a sliding pattern (nemochonk DSA:
+            # sparse layers keep 0 kv heads; only dense layers carry KV).
+            k_full = int(g.meta.get(f"{a}attention.key_length", 0) or 0)
+            self.n_head_kv = max(int(x) for x in hc) or 0
+            self.hd_k = k_full
+            self.kv_layers = [int(x) for x in hc]
         else:
             self.n_head_kv = int(hc or 0)
             self.hd_k = int(
@@ -133,9 +140,14 @@ class ModelInfo:
         self.linear_layers = (self.n_layer // crit) if crit > 1 else self.n_layer
         if self.hybrid:
             self.linear_layers = sum(1 for _, s, *_ in self.hybrid if not s)
+        if getattr(self, "kv_layers", None):
+            # per-layer heads folded into the atom override below
+            self.linear_layers = 1
         self.bytes = os.path.getsize(path)
 
     def atom(self, cache):
+        if getattr(self, "kv_layers", None):
+            return sum(2 * h * self.hd_k for h in self.kv_layers) * CACHE_BPE[cache]
         return 2 * self.n_head_kv * self.hd_k * CACHE_BPE[cache]
 
     def max_ctx(self, cache, vram_mib, reserve_mib):
