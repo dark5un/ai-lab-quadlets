@@ -283,7 +283,10 @@ def main():
             f"[{os.path.basename(p)}]"
         )
 
-    # ── build output, preserving [*] ─────────────────────────────────────────
+    # ── build output, preserving [*] and hand-written per-model extras ──────
+    # ctx-size is ours (recomputed every refresh); every other key/line inside
+    # a model section (sampling, chat-template-kwargs, ...) is hand-written
+    # and carried over verbatim. Sections whose model is gone are dropped.
     with open(args.presets) as fh:
         cur = fh.read()
     lines = cur.rstrip().split("\n")
@@ -293,6 +296,22 @@ def main():
             cut = i  # drop this line and everything after
             break
     head = "\n".join(lines[:cut]).rstrip() if cut is not None else cur.rstrip()
+    extras = {}  # section name -> preserved body lines (no ctx-size, no ours)
+    sec, buf = None, []
+    for ln in lines[cut + 1:] if cut is not None else []:
+        s = ln.strip()
+        if s.startswith("[") and s.endswith("]"):
+            if sec:
+                extras[sec] = buf
+            sec, buf = s[1:-1], []
+        elif sec is not None:
+            if "ctx-size" in s and not s.startswith(";"):
+                continue  # recomputed below
+            if s.startswith(";") and "computed: hardmax=" in s:
+                continue  # our annotation line
+            buf.append(ln)
+    if sec:
+        extras[sec] = buf
     out = head + "\n"
     out += "\n; ─── Per-model overrides (AUTO-REFRESHED by refresh-presets.py) ──\n"
     for mi, ctx, hard, kind in entries:
@@ -302,6 +321,8 @@ def main():
         out += f"\n[{rel}]\n"
         out += f"ctx-size = {ctx}\n"
         out += f"; computed: hardmax={hard} train={mi.n_ctx_train or 'n/a'} linear={mi.linear_layers}L atom={mi.atom(args.cache):.0f}B ({args.cache})\n"
+        for ln in extras.get(rel, []):
+            out += ln + "\n"
     out += "\n"
     if args.write:
         with open(args.presets, "w") as fh:
