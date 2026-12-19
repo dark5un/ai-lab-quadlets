@@ -42,4 +42,4 @@ Restart=on-failure
 RestartSec=10
 TimeoutStartSec=1800
 TimeoutStopSec=120
-MemoryMax=64G
+MemoryMax=100G
