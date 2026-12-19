@@ -268,7 +268,12 @@ def main():
         mi = ModelInfo(p)
         mi.bytes = weight
         hard = mi.max_ctx(args.cache, vram, args.reserve)
-        if mi.n_ctx_train and mi.n_ctx_train <= hard:
+        if hard <= 0:
+            # weights alone exceed VRAM: only viable with KV offload to CPU.
+            # fit math cannot size ctx from VRAM; start at a modest floor.
+            ctx = round_down(min(mi.n_ctx_train or 262144, 262144))
+            kind = "kv-offload floor"
+        elif mi.n_ctx_train and mi.n_ctx_train <= hard:
             ctx = round_down(mi.n_ctx_train)  # train-bound: model's native context
             kind = "train-capped"
         else:
