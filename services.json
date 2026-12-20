@@ -1305,7 +1305,7 @@
       "name": "siyuan",
       "unit": "siyuan.service",
       "container": "systemd-siyuan",
-      "host_port": 3109,
+      "host_port": 3125,
       "container_port": 6806,
       "bind": "127.0.0.1",
       "health": "/",
@@ -1314,7 +1314,7 @@
       "boot": true,
       "auth": "password",
       "image_digest": "docker.io/b3log/siyuan@sha256:2fec11cb76d476a25cec446e5267e0bb39de5fef43a87c893d35ed5fa8ab0589",
-      "note": "SiYuan personal knowledge base: web UI + BUILT-IN MCP server (Streamable HTTP at /mcp on the same port; admin-role API token — no sidecar bridge). Tailnet-only: loopback bind + tailscale serve https://ai.<tailnet>.ts.net:8458 -> 127.0.0.1:3109 (one door serves UI and /mcp); in-network MCP clients use http://systemd-siyuan:6806/mcp. Lock-screen code SIYUAN_ACCESS_AUTH_CODE (generated) + API token SIYUAN_MCP_TOKEN (kernel-issued via scripts/siyuan-bootstrap.sh, mirrored into hermes-service/service.env + ~/.hermes/.env for the hermes mcp_servers.siyuan header). Workspace = named volume siyuan-workspace (entrypoint chowns PUID:PGID on start). Stable v3.9.0 index digest pinned (owner decision 2026-12-20); boots at boot (owner decision 2026-12-20)."
+      "note": "SiYuan personal knowledge base: web UI + BUILT-IN MCP server (Streamable HTTP at /mcp on the same port; admin-role API token — no sidecar bridge). Tailnet-only: loopback bind + tailscale serve https://ai.<tailnet>.ts.net:8458 -> 127.0.0.1:3125 (one door serves UI and /mcp); in-network MCP clients use http://systemd-siyuan:6806/mcp. Lock-screen code SIYUAN_ACCESS_AUTH_CODE (generated) + API token SIYUAN_MCP_TOKEN (kernel-issued via scripts/siyuan-bootstrap.sh, mirrored into hermes-service/service.env + ~/.hermes/.env for the hermes mcp_servers.siyuan header). Workspace = named volume siyuan-workspace (entrypoint chowns PUID:PGID on start). Stable v3.9.0 index digest pinned (owner decision 2026-12-20); boots at boot (owner decision 2026-12-20)."
     }
   ]
 }

@@ -27,7 +27,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 CONF="${AI_LAB_CONFIG_DIR:-${HOME}/.config/containers/config}"
-B="http://127.0.0.1:3109"
+B="http://127.0.0.1:3125"
 ROTATE=0
 [ "${1:-}" = "--rotate" ] && ROTATE=1
 [ $# -gt 0 ] && [ "$ROTATE" = 0 ] && { echo "usage: siyuan-bootstrap.sh [--rotate]" >&2; exit 2; }

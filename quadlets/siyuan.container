@@ -14,11 +14,11 @@ ContainerName=systemd-siyuan
 Image=docker.io/b3log/siyuan:v3.9.0
 Network=ai.network
 # Loopback only: the tailnet door is
-#   tailscale serve --bg --https=8458 http://127.0.0.1:3109
+#   tailscale serve --bg --https=8458 http://127.0.0.1:3125
 # (public docs use the ai.<tailnet>.ts.net placeholder). In-network MCP
 # clients reach http://systemd-siyuan:6806/mcp (aardvark DNS, like
 # concourse-mcp); the same door serves the web UI and /mcp together.
-PublishPort=127.0.0.1:3109:6806/tcp
+PublishPort=127.0.0.1:3125:6806/tcp
 # SIYUAN_ACCESS_AUTH_CODE (lock-screen password, generated) +
 # SIYUAN_MCP_TOKEN (API token, ISSUED BY SIYUAN via scripts/siyuan-bootstrap.sh
 # after first start, mirrored into hermes-service/service.env + ~/.hermes/.env).

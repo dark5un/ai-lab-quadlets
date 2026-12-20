@@ -25,7 +25,9 @@ the repo and the unit boot-armed.
    anyway; SiYuan upgrades rename/add tools often and a stale policy silently
    hides tools from clients; tighten the per-tool exposure policy in SiYuan's
    AI settings only if an untrusted consumer ever appears.
-6. Ports: host loopback 3109 -> container 6806; tailnet door :8458.
+6. Ports: host loopback 3125 -> container 6806; tailnet door :8458.
+   (Initially 3109 — moved: the registry reserves 3109 for the dormant
+   embeddings service; see the verification appendix.)
 
 ## Why no MCP sidecar
 
@@ -47,7 +49,7 @@ browser / MCP client (tailnet) --> https://ai.<tailnet>.ts.net:8458
         (tailscale serve, TLS at tailscaled)      |
                                                   v
  hermes-coding container --http://systemd-siyuan:6806/mcp--> systemd-siyuan
- native hermes / host ----http://127.0.0.1:3109/mcp-------->  b3log/siyuan
+ native hermes / host ----http://127.0.0.1:3125/mcp-------->  b3log/siyuan
  concourse tasks / windmill --in-network DNS-------------------->  :6806
 ```
 
@@ -75,7 +77,7 @@ browser / MCP client (tailnet) --> https://ai.<tailnet>.ts.net:8458
 ```yaml
 mcp_servers:
   siyuan:
-    url: "http://systemd-siyuan:6806/mcp"   # native host: http://127.0.0.1:3109/mcp
+    url: "http://systemd-siyuan:6806/mcp"   # native host: http://127.0.0.1:3125/mcp
     headers:
       Authorization: "Bearer ${SIYUAN_MCP_TOKEN}"
 ```
@@ -101,7 +103,7 @@ mcp_servers:
 - Lock-screen password set from first boot: without it, non-loopback access
   is refused outright and loopback gets anonymous admin.
 - SiYuan's opt-in MCP-OAuth mode (for public HTTPS deployments) stays off.
-- Door is tailnet-only; 3109 publishes loopback only.
+- Door is tailnet-only; 3125 publishes loopback only.
 
 ## Deploy steps (what was run on the ai box)
 
@@ -111,7 +113,7 @@ mcp_servers:
 3. Pre-pull the image (quadlet pulls carry a hard ~5 min timeout), then
    `scripts/render-units.sh siyuan`, `systemctl --user daemon-reload`, start.
 4. `scripts/siyuan-bootstrap.sh` -> token issued + mirrored.
-5. `tailscale serve --bg --https=8458 http://127.0.0.1:3109`.
+5. `tailscale serve --bg --https=8458 http://127.0.0.1:3125`.
 6. Hermes wiring (both consumers) + restarts.
 7. Acceptance: unit active; generator wants-link present (boot arming);
    door answers; token-authenticated API call; MCP initialize/tools-list from
@@ -135,7 +137,15 @@ mcp_servers:
 - Hermes `${VAR}` expansion reads plain `os.environ`: `hermes_cli/config.py
   _expand_env_vars` + `hermes_cli/config_env_refs.py _env_ref_lookup` in the
   pinned hermes-agent image (inspected inside systemd-hermes-coding).
-- Ports 3109/8458 free at planning time (`ss -ltn` 2026-12-20); 3100-3119 is
+- Ports: 3109 chosen at planning time from `ss -ltn` ALONE — that was wrong:
+  the registry reserves 3109 for the dormant embeddings service (its live
+  quadlet publishes 127.0.0.1:3109:8080; dormant services hold reservations
+  without live sockets). Moved to 3125 the same day: free in registry
+  host_port fields + every quadlet PublishPort + `ss -ltn` + vscode-pr marker
+  files; outside the pre-owned 3100-3119 range, before the 3130-3135 vscode-pr
+  pool; door 8458 retargeted, no data moved (named volume). Lesson: port
+  precedence is registry + quadlets + sockets, never sockets alone.
+- 8458 free at planning time; 3100-3119 is
   the stack's pre-owned loopback range (docs/port-plan.md).
 - Live acceptance (2026-12-20, ai box): unit active; boot wants-link present;
   door 8458 answers over TLS; MCP initialize/tools-list 200 from inside
