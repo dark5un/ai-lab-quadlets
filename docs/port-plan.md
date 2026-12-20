@@ -39,6 +39,7 @@ Web apps (31xx family, sequential):
 | sketchlab          | 3004 | 3102 | LAN (tailnet: Tailscale Service svc:sketchlab -> https://sketchlab.<tailnet>.ts.net; boot tier per owner directive 2026-11-05) |
 | hyperframes        | 3006 | 3103 | LAN      |
 | hermes (opt-in)    | 3003 | 3104 | LAN      |
+| siyuan             | 6806 | 3109 | loopback (tailnet door: tailscale serve https :8458; web UI + built-in MCP /mcp on one port; notes stack, added 2026-12-20) |
 | deepseek-harness   | 3080 | 3105 | loopback (Network=host, dsh binds 127.0.0.1 itself) |
 | docling-serve      | 5001 | 3108 | loopback (the docling MCP's remote backend) |
 | vscode             | -    | 3113 | loopback (tailnet door: tailscale serve https :8443; fallback ssh -L) |

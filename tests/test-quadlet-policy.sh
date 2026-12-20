@@ -5,7 +5,8 @@
 #     dashboards must answer without a manual start), the files tier (dufs,
 #     s3-webdav, syncthing), the control plane (ailab-api), sketchlab, the
 #     pipeline group (forge + forge-postgres, s3, concourse-web/worker/
-#     postgres/mcp), the vscode dev box and comfyui-4070ti. Registry boot=
+#     postgres/mcp), the vscode dev box, comfyui-4070ti and siyuan (web tier,
+#     notes + MCP, 2026-12-20). Registry boot=
 #     true mirrors the set; units whose templates carry no [Install] are
 #     armed live with a <name>.container.d/boot.conf drop-in (install.sh
 #     writes them), so the no-[Install] rule below still holds for templates.
@@ -40,7 +41,7 @@ for f in "$ROOT"/quadlets/*.container "$ROOT"/quadlets/*.container.in; do
             podman-exporter.container|blackbox-exporter.container|\
             victorialogs.container|fluent-bit.container|strata-5090-1m.container.in|\
             dufs.container|s3-webdav.container|syncthing.container|sketchlab.container|\
-            ailab-api.container) ;;
+            ailab-api.container|siyuan.container) ;;
             *) err "$n has an [Install] section" ;;
         esac
     fi
@@ -66,7 +67,7 @@ BOOT_OK = {"prometheus", "node-exporter", "gpu-exporter", "podman-exporter",
            "grafana", "vscode", "comfyui-4070ti",
            "forge", "forge-postgres", "s3",
            "concourse-web", "concourse-worker", "concourse-postgres",
-           "concourse-mcp"}
+           "concourse-mcp", "siyuan"}
 GPU_DEVICE_OK = {"gpu-exporter", "vscode"}   # AddDevice without a registry card
 bad = 0
 for s in json.load(open(f"{root}/services.json"))["services"]:

@@ -6,8 +6,9 @@
 #
 # NAME: open-webui llama-cpp comfyui rizzo sketchlab hyperframes
 #       deepseek-harness hermes memory vscode kb automation pipeline ailab-api
+#       siyuan
 #       (default: the first six + files + vscode + kb + automation + pipeline)
-# Pulled images (open-webui, llama-cpp, hermes) are pulled only when missing;
+# Pulled images (open-webui, llama-cpp, hermes, siyuan) are pulled only when missing;
 # a pulled digest that differs from the registry's image_digest is reported.
 # Built images are skipped when present unless --rebuild; comfyui also
 # rebuilds when containers/comfyui/Containerfile changed since its last build.
@@ -19,7 +20,7 @@ REG="$ROOT/services.json"
 CONF="${HOME}/.config/containers/config"
 SKETCHLAB_REPO="${SKETCHLAB_REPO:-${HOME}/workspace/github.com/dark5un/sketchlab.app}"
 HYPERFRAMES_REPO="${HYPERFRAMES_REPO:-${HOME}/workspace/github.com/heygen-com/hyperframes}"
-DEFAULT=(open-webui llama-cpp comfyui rizzo sketchlab hyperframes dufs syncthing vscode kb automation pipeline ailab-api)
+DEFAULT=(open-webui llama-cpp comfyui rizzo sketchlab hyperframes dufs syncthing vscode kb automation pipeline ailab-api siyuan)
 
 REBUILD=0 NAMES=()
 for arg in "$@"; do
@@ -130,6 +131,7 @@ for name in "${NAMES[@]}"; do
                       -f "$ROOT/containers/notebook/Containerfile" ;;
         ailab-api) build ailab-api "$ROOT/containers/ailab-api" \
                       -f "$ROOT/containers/ailab-api/Containerfile" ;;
+        siyuan) pull siyuan ;;
         pipeline) pull forge; pull forge-postgres; pull s3;
                   pull concourse-web; pull concourse-worker; pull concourse-postgres;
                   build concourse-mcp "$ROOT/containers/concourse-mcp" \

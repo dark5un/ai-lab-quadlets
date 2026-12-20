@@ -15,7 +15,8 @@
 # monitoring (prometheus, exporters, logs AND grafana), the files tier (dufs
 # WebDAV, s3-webdav, syncthing), the control plane (ailab-api), sketchlab,
 # the pipeline group (forge, forge-postgres, s3, concourse-web/worker/
-# postgres/mcp), the vscode dev box and comfyui-4070ti. GPU boot is limited
+# postgres/mcp), the vscode dev box, comfyui-4070ti and siyuan (web tier,
+# notes + MCP, 2026-12-20). GPU boot is limited
 # to the two card-disjoint units (strata-5090-1m on the 5090, comfyui-4070ti
 # on the 4070 Ti). Everything else starts on demand:
 # `scripts/ai-lab start <name>` or the AI Lab bar widget.
@@ -252,7 +253,7 @@ umask 022
 
 # ─── 4. Units ────────────────────────────────────────────────────────────────
 say "4/6 units in $QUADLET_DIR"
-UNITS=(ai llama-cpp-5090 llama-cpp-4070ti llama-cpp-both comfyui-5090 comfyui-4070ti rizzo open-webui sketchlab hyperframes docling-cpu docling-4070ti prometheus grafana node-exporter gpu-exporter podman-exporter blackbox-exporter victorialogs fluent-bit embeddings openviking honcho-database honcho-api honcho-deriver dufs s3-webdav syncthing vscode ragflow ragflow-elasticsearch ragflow-mysql ragflow-minio ragflow-kvrocks ragflow-nats kb-postgres lightrag kb-watcher kb-analysis windmill-postgres windmill-server windmill-worker notebook ailab-api forge forge-postgres s3 concourse-web concourse-worker concourse-postgres concourse-mcp max-face max-bridge maxface)
+UNITS=(ai llama-cpp-5090 llama-cpp-4070ti llama-cpp-both comfyui-5090 comfyui-4070ti rizzo open-webui sketchlab hyperframes docling-cpu docling-4070ti prometheus grafana node-exporter gpu-exporter podman-exporter blackbox-exporter victorialogs fluent-bit embeddings openviking honcho-database honcho-api honcho-deriver dufs s3-webdav syncthing vscode ragflow ragflow-elasticsearch ragflow-mysql ragflow-minio ragflow-kvrocks ragflow-nats kb-postgres lightrag kb-watcher kb-analysis windmill-postgres windmill-server windmill-worker notebook ailab-api forge forge-postgres s3 concourse-web concourse-worker concourse-postgres concourse-mcp max-face max-bridge maxface siyuan)
 [ "$WITH_DSH" = 1 ] && UNITS+=(deepseek-harness)
 [ "$WITH_HERMES" = 1 ] && UNITS+=(hermes)
 "$ROOT/scripts/render-units.sh" "${UNITS[@]}"
@@ -337,11 +338,11 @@ for u in grafana vscode comfyui-4070ti forge forge-postgres s3 \
     mkdir -p "$QUADLET_DIR/$u.container.d"
     printf '[Install]\nWantedBy=default.target\n' > "$QUADLET_DIR/$u.container.d/boot.conf"
 done
-for u in prometheus node-exporter gpu-exporter podman-exporter blackbox-exporter victorialogs fluent-bit strata-5090-1m dufs s3-webdav syncthing sketchlab ailab-api grafana vscode comfyui-4070ti forge forge-postgres s3 concourse-web concourse-worker concourse-postgres concourse-mcp; do
+for u in prometheus node-exporter gpu-exporter podman-exporter blackbox-exporter victorialogs fluent-bit strata-5090-1m dufs s3-webdav syncthing sketchlab ailab-api grafana vscode comfyui-4070ti forge forge-postgres s3 concourse-web concourse-worker concourse-postgres concourse-mcp siyuan; do
     systemctl --user enable "$u.service" >/dev/null 2>&1 || true
 done
 systemctl --user daemon-reload
-echo "  ✓ daemon-reload (boot tier enabled at boot: monitoring incl. grafana, files, pipeline, strata-5090-1m, vscode, comfyui-4070ti)"
+echo "  ✓ daemon-reload (boot tier enabled at boot: monitoring incl. grafana, files, pipeline, strata-5090-1m, vscode, comfyui-4070ti, siyuan)"
 
 # ─── 5. Data dirs ────────────────────────────────────────────────────────────
 say "5/6 data dirs"

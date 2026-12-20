@@ -43,6 +43,9 @@
 #                                (rotating them force-re-registers workers)
 #   concourse/mcp.env            two MCP bearer tokens + Concourse credential
 #                                mirrors from web.env (pipeline/agent users)
+#   siyuan/service.env           SIYUAN_ACCESS_AUTH_CODE (generated); the
+#                                SiYuan-ISSUED API token stays empty until
+#                                scripts/siyuan-bootstrap.sh fills + mirrors it
 #   hermes-service/service.env   only with --with-hermes (opt-in container)
 # Strata's API key is created by install-strata.sh.
 set -euo pipefail
@@ -360,6 +363,22 @@ else
         printf 'VSCODE_PR_SIGNING_SECRET=%s\n' "$(rand_hex 32)" >> "$dst"
         echo "  added VSCODE_PR_SIGNING_SECRET to $dst"
     fi
+fi
+chmod 600 "$dst"
+
+# ─── SiYuan notes (web UI + built-in MCP server) ───────────────────────────
+# SIYUAN_ACCESS_AUTH_CODE is generated here; SIYUAN_MCP_TOKEN is issued by the
+# SiYuan kernel and filled (and mirrored to the hermes env files) by
+# scripts/siyuan-bootstrap.sh — never generated here (kb-watcher RAGFLOW_API_KEY
+# pattern: empty until the bootstrap writes it back).
+dst="$CONF/siyuan/service.env"
+mkdir -p "$(dirname "$dst")"; chmod 700 "$(dirname "$dst")"
+if want "$dst"; then
+    sed "s/change-me-to-a-random-hex-string/$(rand_hex 24)/" \
+        "$ROOT/config/siyuan/service.env.example" > "$dst"
+    echo "  created $dst (SIYUAN_MCP_TOKEN filled by scripts/siyuan-bootstrap.sh)"
+else
+    echo "  kept    $dst"
 fi
 chmod 600 "$dst"
 

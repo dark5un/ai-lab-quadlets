@@ -1,0 +1,53 @@
+[Unit]
+Description=SiYuan notes (web UI + built-in MCP server at /mcp)
+Wants=ai-network.service
+After=ai-network.service
+
+[Container]
+ContainerName=systemd-siyuan
+# v3.9.0 multi-arch index digest, resolved live from Docker Hub 2026-12-20
+# (linux/amd64 child sha256:75ceadd557aed9a3c05231618436894a9e9d50d4493ccf49516e43ca9ed37a1d).
+# Owner decision 2026-12-20: pin the stable line, not the 3.9.1 betas.
+# The template keeps the readable tag; the deployed unit carries the digest
+# pin from services.json image_digest (install.sh's pin pass rewrites it).
+# Upgrade: re-resolve the stable tag's index digest, update the registry, re-render.
+Image=docker.io/b3log/siyuan:v3.9.0
+Network=ai.network
+# Loopback only: the tailnet door is
+#   tailscale serve --bg --https=8458 http://127.0.0.1:3109
+# (public docs use the ai.<tailnet>.ts.net placeholder). In-network MCP
+# clients reach http://systemd-siyuan:6806/mcp (aardvark DNS, like
+# concourse-mcp); the same door serves the web UI and /mcp together.
+PublishPort=127.0.0.1:3109:6806/tcp
+# SIYUAN_ACCESS_AUTH_CODE (lock-screen password, generated) +
+# SIYUAN_MCP_TOKEN (API token, ISSUED BY SIYUAN via scripts/siyuan-bootstrap.sh
+# after first start, mirrored into hermes-service/service.env + ~/.hermes/.env).
+EnvironmentFile=%h/.config/containers/config/siyuan/service.env
+# Workspace = named volume (owner decision 2026-12-20): the image entrypoint
+# chowns it to PUID:PGID (default 1000:1000) on every start and su-exec's the
+# kernel to that id. Host-side inspection/backup: `podman unshare` /
+# `podman volume export siyuan-workspace`.
+Volume=siyuan-workspace:/siyuan/workspace
+# The image ships TZ=Asia/Shanghai; daily notes are date-sensitive.
+Environment=TZ=Europe/London
+# No Exec= override: the image CMD ["serve"] is correct (serve subcommand is
+# required since v3.7.0) and the entrypoint appends --workspace=... itself —
+# Exec= REPLACES the whole CMD, so anything passed there must restate serve.
+# RUN_IN_CONTAINER=true is baked into the image (ENV in the Dockerfile), so
+# the kernel detects "container" under podman too (no /.dockerenv needed) and
+# binds 0.0.0.0:6806 inside the container.
+
+[Service]
+# A container killed by the stop signal exits 143; that is a clean stop.
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=300
+MemoryMax=2G
+CPUQuota=200%
+
+[Install]
+# Boot-enable decision 2026-12-20 (owner: "boot enable"): the notes app and
+# its MCP endpoint must answer after a reboot. Revert = remove this stanza +
+# the services.json boot flag + the install.sh/policy-test allowlist entries.
+WantedBy=default.target

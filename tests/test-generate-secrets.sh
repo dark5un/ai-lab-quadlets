@@ -177,6 +177,16 @@ grep -Eq '^VSCODE_PR_SIGNING_SECRET=[0-9a-f]{64}$' "$ae" \
   || fail "ailab-api bearer and vscode-pr signing secrets identical"
 ae_h="$(sha256sum < "$ae")"
 
+# siyuan: lock-screen code generated (600/700, no placeholder, kept on re-run);
+# SIYUAN_MCP_TOKEN stays EMPTY until scripts/siyuan-bootstrap.sh fills it.
+sy="$AI_LAB_CONFIG_DIR/siyuan/service.env"
+[ "$(stat -c %a "$sy")" = 600 ] || fail "siyuan env not 600"
+[ "$(stat -c %a "$AI_LAB_CONFIG_DIR/siyuan")" = 700 ] || fail "siyuan dir not 700"
+grep -q 'change-me' "$sy" && fail "placeholder left in siyuan env"
+grep -Eq '^SIYUAN_ACCESS_AUTH_CODE=[0-9a-f]{48}$' "$sy" || fail "siyuan access code is not one 48-hex string"
+grep -q '^SIYUAN_MCP_TOKEN=$' "$sy" || fail "siyuan MCP token should start empty (bootstrap fills it)"
+sy_h="$(sha256sum < "$sy")"
+
 # Re-run keeps the live KB secrets too.
 rf_h="$(sha256sum < "$rf")"; kb_h="$(sha256sum < "$kbpg")"
 wm_h="$(sha256sum < "$wm")"; wmdb_h="$(sha256sum < "$wmdb")"
@@ -189,6 +199,7 @@ bash "$ROOT/scripts/generate-secrets.sh" > /dev/null
 [ "$(sha256sum < "$wmdb")" = "$wmdb_h" ] || fail "windmill-postgres env changed on re-run"
 [ "$(sha256sum < "$ntk")" = "$tk_h" ] || fail "notebook jupyter-token changed on re-run"
 [ "$(sha256sum < "$ae")" = "$ae_h" ] || fail "ailab-api env changed on re-run"
+[ "$(sha256sum < "$sy")" = "$sy_h" ] || fail "siyuan env changed on re-run"
 [ "$(sha256sum < "$fg")" = "$fg_h" ] || fail "forge env changed on re-run"
 [ "$(sha256sum < "$gt")" = "$gt_h" ] || fail "garage.toml changed on re-run"
 [ "$(sha256sum < "$cw")" = "$cw_h" ] || fail "concourse web.env changed on re-run"

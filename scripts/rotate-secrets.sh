@@ -14,6 +14,11 @@
 #                                    mirror, SUPERADMIN_SECRET)
 #   - ailab-api AILAB_API_TOKEN      (config/ailab-api/service.env; the Mac
 #                                    widget must re-pick up the new token)
+#   - siyuan SIYUAN_ACCESS_AUTH_CODE (config/siyuan/service.env; restart the
+#                                    unit). SIYUAN_MCP_TOKEN is issued by the
+#                                    SiYuan kernel, NOT rotatable here: use
+#                                    scripts/siyuan-bootstrap.sh --rotate,
+#                                    which updates kernel + all copies at once.
 #   - pipeline group                (agentic-pipeline plan): forge/postgres.env
 #                                    + forge/service.env mirrors, garage.toml
 #                                    secrets, concourse-postgres + web.env
@@ -82,6 +87,9 @@ rotate_env_key "$CONF/windmill-postgres/service.env" POSTGRES_PASSWORD
 rotate_env_key "$CONF/windmill/service.env" SUPERADMIN_SECRET
 rotate_env_key "$CONF/ailab-api/service.env" AILAB_API_TOKEN
 rotate_env_key "$CONF/ailab-api/service.env" VSCODE_PR_SIGNING_SECRET
+# SIYUAN_MCP_TOKEN is kernel-issued: NOT rotated here. Use:
+#   scripts/siyuan-bootstrap.sh --rotate   (kernel + service.env + hermes copies)
+rotate_env_key "$CONF/siyuan/service.env" SIYUAN_ACCESS_AUTH_CODE
 
 # Pipeline group (agentic-pipeline plan). Sources first, mirrors after.
 rotate_env_key "$CONF/forge/postgres.env" POSTGRES_PASSWORD
@@ -219,7 +227,8 @@ if [ "$APPLY" = 1 ]; then
                ragflow-elasticsearch ragflow-mysql ragflow-minio ragflow-kvrocks \
                ragflow kb-postgres lightrag kb-analysis \
                windmill-postgres windmill-server windmill-worker notebook ailab-api \
-               forge-postgres forge s3 concourse-postgres concourse-web concourse-worker concourse-mcp; do
+               forge-postgres forge s3 concourse-postgres concourse-web concourse-worker concourse-mcp \
+               siyuan; do
         systemctl --user is-active "${svc}.service" &>/dev/null || continue
         systemctl --user restart "${svc}.service" && echo "  ✓ restarted $svc"
     done
